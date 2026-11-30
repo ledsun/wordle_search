@@ -1,11 +1,11 @@
 // Bump APP_VERSION whenever local application files change.
-const APP_VERSION = 'v6';
+const APP_VERSION = 'v7';
 const APP_CACHE = `wordle-search-app-${APP_VERSION}`;
-const DEPENDENCY_CACHE = 'wordle-search-dependencies-v2';
+const DEPENDENCY_CACHE = 'wordle-search-dependencies-v3';
 const RUBY_BASE = 'https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1/dist/';
 const DEPENDENCIES = [
   `${RUBY_BASE}browser.umd.js`,
-  `${RUBY_BASE}ruby.wasm`,
+  new URL('./runtime/ruby-4.0.10.wasm', self.location.href).href,
   'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3',
 ];
 const APP_FILES = [
@@ -48,7 +48,8 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((key) => (key.startsWith('wordle-search-app-') && key !== APP_CACHE) || key === 'wordle-search-dependencies-v1')
+    await Promise.all(keys.filter((key) => (key.startsWith('wordle-search-app-') && key !== APP_CACHE) ||
+      (key.startsWith('wordle-search-dependencies-') && key !== DEPENDENCY_CACHE))
       .map((key) => caches.delete(key)));
     await self.clients.claim();
   })());
@@ -63,7 +64,7 @@ self.addEventListener('fetch', (event) => {
     || url.origin === 'https://fonts.gstatic.com';
   if (!local && !dependency) return;
   event.respondWith((async () => {
-    const cache = await caches.open(local ? APP_CACHE : DEPENDENCY_CACHE);
+    const cache = await caches.open(dependency ? DEPENDENCY_CACHE : APP_CACHE);
     const cached = await cache.match(request);
     if (cached) return cached;
     if (request.mode === 'navigate') return cache.match('./index.html');

@@ -1,0 +1,25 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    js (2.10.1)
+    logger (1.7.0)
+    ruby_wasm (2.10.1)
+      logger
+    ruby_wasm (2.10.1-x86_64-linux)
+      logger
+
+PLATFORMS
+  x86_64-linux
+
+DEPENDENCIES
+  js (= 2.10.1)
+  ruby_wasm (= 2.10.1)
+
+CHECKSUMS
+  js (2.10.1) sha256=c5fb88c60ea936234f818ff240f2ab0c42a57c25ab9b575211fcc4d702d059fb
+  logger (1.7.0) sha256=196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203
+  ruby_wasm (2.10.1) sha256=874e0acb783a8326bfb0db892004816c26963a4276a9f719791a8828e53a05f1
+  ruby_wasm (2.10.1-x86_64-linux) sha256=728e29dc688246572b56dcef1c7b131431d07865320c9b8434dd1ccdfd63db2b
+
+BUNDLED WITH
+  4.1.1

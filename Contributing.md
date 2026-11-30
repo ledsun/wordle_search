@@ -11,6 +11,23 @@ ruby -run -e httpd . -p 8000
 ブラウザで `http://127.0.0.1:8000` を開き、検索が動作することを確認します。
 Ruby は ruby.wasm によってブラウザ上で実行されます。
 
+## ブラウザ用 Ruby の再ビルド
+
+`runtime/ruby-4.0.10.wasm` は CRuby 4.0.10 と js gem 2.10.1 を使った検索用ビルドです。
+辞書と画面処理は UTF-8 で動作します。標準ライブラリ、追加の標準拡張、追加の文字コード変換表を省き、
+C コンパイラには `-Oz -fno-fast-math` を指定しています。通常の開発・デプロイには同梱の Wasm を使います。
+
+ランタイムを更新するときは、Linux で Ruby、Bundler、C ビルド環境、curl、WABT（`wasm-strip`）を用意して実行します。
+
+```bash
+cd runtime
+bundle install
+./build.sh
+```
+
+スクリプトは CRuby のソースアーカイブを SHA-256 で検証し、一時ディレクトリでビルドします。
+Wasm を更新したらファイル名も更新し、`boot.js` と `sw.js` の参照をそろえます。
+
 ## 公開環境
 
 Render の Static Site として、リポジトリ内のファイルをそのまま配信しています。
@@ -59,7 +76,7 @@ Deploy Hook の URL は秘密情報です。ドキュメントやリポジトリ
 ブラウザが保存データを削除した場合は、再びオンラインで準備する必要があります。
 
 `sw.js` が HTML・Ruby ファイルなどをリリースごとに保存します。バージョンを固定した
-Ruby ローダー・`ruby.wasm`・Tailwind は別のキャッシュに保存し、
+Ruby ローダー・同梱の `runtime/ruby-4.0.10.wasm`・Tailwind は別のキャッシュに保存し、
 アプリだけの更新では WASM を再ダウンロードしません。フォントは取得できれば保存し、
 取得できない場合は端末の代替フォントで検索できます。
 
@@ -77,7 +94,7 @@ Ruby ローダー・`ruby.wasm`・Tailwind は別のキャッシュに保存し�
 
 1. localhost または HTTPS で開き、オフライン準備完了の表示と検索動作を確認します。
 2. 開発者ツールの Application で Service Worker と Cache Storage を確認します。
-   `wordle-search-dependencies-v2` に `ruby.wasm` が保存されます。
+   `wordle-search-dependencies-v3` に `runtime/ruby-4.0.10.wasm` が保存されます。
 3. Network を Offline にして再読み込みし、同じ条件で検索できることを確認します。
 4. オンラインに戻して再読み込みし、WASM の応答が Service Worker から返ることを確認します。
 5. 更新時は旧版を開いたまま新版を配信し、待機表示を確認します。全ウィンドウを閉じて
