@@ -1,17 +1,14 @@
-require "js/require_remote/relative_shim"
+require "js"
 
-require_relative "wordle_search"
+document = JS.global[:document]
+button = document.getElementById("search_button")
+button.addEventListener("click") { |event| WordleSearch.call(event) }
 
-search_on_enter = proc do |event, params|
-  next unless event[:key].to_s == "Enter"
-
-  event.preventDefault if event.respond_to?(:preventDefault)
-  JS.global[:document].getElementById("search_button").click
-end
-
-OrbitalRing::Routes.draw do
-  click "#search_button", to: WordleSearch
-  keydown "#exclude", to: search_on_enter
-  keydown "#included", to: search_on_enter
-  keydown "#correct_places", to: search_on_enter
+%w[exclude included correct_places].each do |id|
+  document.getElementById(id).addEventListener("keydown") do |event|
+    if event[:key].to_s == "Enter"
+      event.preventDefault
+      button.click
+    end
+  end
 end

@@ -1,9 +1,5 @@
-require "erb"
-
-require_relative "dictionary"
-
 module WordleSearch
-  def self.call(event, params)
+  def self.call(event)
     event.preventDefault if event.respond_to?(:preventDefault)
     document = JS.global[:document]
     exclude = document.getElementById("exclude")[:value].to_s
@@ -27,30 +23,29 @@ module WordleSearch
       .reverse
       .take(16)
       .map do |word|
-        heiglighted_word = word.chars.map.with_index do |char, i|
-          heigligten_char_with correct_places[i], included, frequency_chars, char
+        highlighted_word = word.chars.map.with_index do |char, i|
+          highlight_char correct_places[i], included, frequency_chars, char
         end.join
 
-        candidate_template.result_with_hash word:, heiglighted_word:
+        candidate_html(word, highlighted_word)
       end.join
 
-    template = ERB.new(<<~'END_HTML')
+    document.getElementById("result")[:innerHTML] = <<~END_HTML
       <div>
         <div
           class="text-center"
         >
-          <%= counts %> candidates found
+          #{matched.length} candidates found
         </div>
-        <%= candidates_html %>
+        #{candidates_html}
       </div>
     END_HTML
 
-    document.getElementById("result")[:innerHTML] = template.result_with_hash candidates_html: candidates_html, counts: matched.length
   end
 
   private
 
-  def self.heigligten_char_with(correct_place, included, frequency_chars, char)
+  def self.highlight_char(correct_place, included, frequency_chars, char)
     color_class =
       if correct_place == char
         "text-green-500"
@@ -65,14 +60,14 @@ module WordleSearch
     "<span class='inline-flex w-[0.9em] justify-center #{color_class}'>#{char}</span>"
   end
 
-  def self.candidate_template = ERB.new(<<~'END_HTML')
+  def self.candidate_html(word, highlighted_word) = <<~END_HTML
     <div
       class="w-fit mx-auto text-center text-4xl leading-loose uppercase"
     >
       <a
         class="inline-flex justify-center gap-[0.35em]"
-        href="https://www.merriam-webster.com/dictionary/<%= word %>"
-        target="_blank"><%= heiglighted_word %></a>
+        href="https://www.merriam-webster.com/dictionary/#{word}"
+        target="_blank">#{highlighted_word}</a>
     </div>
   END_HTML
 end

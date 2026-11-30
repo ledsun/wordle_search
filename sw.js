@@ -1,16 +1,15 @@
 // Bump APP_VERSION whenever local application files change.
-const APP_VERSION = 'v5';
+const APP_VERSION = 'v6';
 const APP_CACHE = `wordle-search-app-${APP_VERSION}`;
-const DEPENDENCY_CACHE = 'wordle-search-dependencies-v1';
+const DEPENDENCY_CACHE = 'wordle-search-dependencies-v2';
 const RUBY_BASE = 'https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1/dist/';
 const DEPENDENCIES = [
-  `${RUBY_BASE}browser.script.iife.js`,
-  `${RUBY_BASE}ruby+stdlib.wasm`,
+  `${RUBY_BASE}browser.umd.js`,
+  `${RUBY_BASE}ruby.wasm`,
   'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3',
-  'https://cdn.jsdelivr.net/gh/ledsun/orbital_ring@1.0.0/orbital_ring.rb',
 ];
 const APP_FILES = [
-  './', './index.html', './main.rb', './dictionary.rb', './wordle_search.rb', './pwa.js',
+  './', './index.html', './main.rb', './dictionary.rb', './wordle_search.rb', './pwa.js', './boot.js',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
 ];
 const FONT_STYLES = [
@@ -49,7 +48,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((key) => key.startsWith('wordle-search-app-') && key !== APP_CACHE)
+    await Promise.all(keys.filter((key) => (key.startsWith('wordle-search-app-') && key !== APP_CACHE) || key === 'wordle-search-dependencies-v1')
       .map((key) => caches.delete(key)));
     await self.clients.claim();
   })());

@@ -59,7 +59,7 @@ Deploy Hook の URL は秘密情報です。ドキュメントやリポジトリ
 ブラウザが保存データを削除した場合は、再びオンラインで準備する必要があります。
 
 `sw.js` が HTML・Ruby ファイルなどをリリースごとに保存します。バージョンを固定した
-Ruby ローダー・`ruby+stdlib.wasm`・Tailwind・OrbitalRing は別のキャッシュに保存し、
+Ruby ローダー・`ruby.wasm`・Tailwind は別のキャッシュに保存し、
 アプリだけの更新では WASM を再ダウンロードしません。フォントは取得できれば保存し、
 取得できない場合は端末の代替フォントで検索できます。
 
@@ -77,7 +77,7 @@ Ruby ローダー・`ruby+stdlib.wasm`・Tailwind・OrbitalRing は別のキャ�
 
 1. localhost または HTTPS で開き、オフライン準備完了の表示と検索動作を確認します。
 2. 開発者ツールの Application で Service Worker と Cache Storage を確認します。
-   `wordle-search-dependencies-v1` に `ruby+stdlib.wasm` が保存されます。
+   `wordle-search-dependencies-v2` に `ruby.wasm` が保存されます。
 3. Network を Offline にして再読み込みし、同じ条件で検索できることを確認します。
 4. オンラインに戻して再読み込みし、WASM の応答が Service Worker から返ることを確認します。
 5. 更新時は旧版を開いたまま新版を配信し、待機表示を確認します。全ウィンドウを閉じて
