@@ -1,5 +1,5 @@
 // Bump APP_VERSION whenever local application files change.
-const APP_VERSION = 'v7';
+const APP_VERSION = 'v13';
 const APP_CACHE = `wordle-search-app-${APP_VERSION}`;
 const DEPENDENCY_CACHE = 'wordle-search-dependencies-v3';
 const RUBY_BASE = 'https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1/dist/';
@@ -9,7 +9,7 @@ const DEPENDENCIES = [
   'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3',
 ];
 const APP_FILES = [
-  './', './index.html', './main.rb', './dictionary.rb', './wordle_search.rb', './pwa.js', './boot.js',
+  './', './index.html', './main.rb', './dictionary.rb', './wordle_search.rb', './pwa.js', './boot.js', './keyboard.js',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
 ];
 const FONT_STYLES = [
