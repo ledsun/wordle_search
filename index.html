@@ -59,6 +59,11 @@
     }
 
     .conditions button { font-size: .875rem; }
+    .conditions button[aria-expanded="true"] {
+      background: #bfdbfe;
+      color: #111827;
+      font-weight: 700;
+    }
     .conditions span:not([hidden]) {
       display: block;
       overflow: hidden;
@@ -84,6 +89,7 @@
       outline: 2px solid #f9a8d4;
       outline-offset: -2px;
     }
+    .conditions button[aria-expanded="true"]:focus-visible { outline-color: #1e3a8a; }
     #editor #search_button { background: #1d4ed8; }
     #editor #search_button:disabled { opacity: .55; cursor: wait; }
     #position-picker button { min-width: 44px; }
