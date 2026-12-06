@@ -2,7 +2,7 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Wordle Search</title>
   <meta name="theme-color" content="#111827" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -21,12 +21,31 @@
       font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     }
 
+    body {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      height: 100dvh;
+      margin: 0;
+    }
+
+    #results-pane {
+      overflow: auto;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    }
+
+    #search-controls {
+      max-height: calc(100dvh - env(safe-area-inset-top));
+      overflow: auto;
+      padding: .5rem max(.5rem, env(safe-area-inset-right))
+        calc(.5rem + env(safe-area-inset-bottom)) max(.5rem, env(safe-area-inset-left));
+      background: #111827;
+      color: white;
+    }
+
     .conditions {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: .5rem;
-      padding: .5rem;
-      background: #111827;
     }
 
     .conditions button, #editor button {
@@ -40,42 +59,33 @@
     }
 
     .conditions button { font-size: .875rem; }
-    .conditions span {
+    .conditions span:not([hidden]) {
       display: block;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
+    #search-controls [hidden] { display: none; }
+
     #editor {
-      position: fixed;
-      inset: auto 0 0;
+      max-width: 32rem;
       margin: 0 auto;
-      width: min(100%, 32rem);
-      max-width: none;
-      max-height: 100dvh;
-      overflow: auto;
-      background: #111827;
-      color: white;
-      border-radius: .75rem .75rem 0 0;
-      padding: .75rem .5rem calc(.75rem + env(safe-area-inset-bottom));
     }
 
-    #editor::backdrop { background: rgb(0 0 0 / 25%); }
     .editor-row { display: flex; justify-content: center; gap: .25rem; margin-top: .5rem; }
     #editor .key { flex: 1; max-width: 2.75rem; min-width: 0; padding: .5rem 0; }
     #editor .key-delete { flex: 1.35; max-width: 3.5rem; }
     #editor .key[data-state="excluded"] { background: #4b5563; color: #fff; }
     #editor .key[data-state="included"] { background: #fde047; color: #111827; }
     #editor .key[data-state="position"] { background: #15803d; color: #fff; }
-    #editor button[aria-pressed="true"] { outline: 2px solid #93c5fd; outline-offset: -2px; }
+    #search-controls button[aria-pressed="true"] { outline: 2px solid #93c5fd; outline-offset: -2px; }
     #editor button:focus-visible, .conditions button:focus-visible {
       outline: 2px solid #f9a8d4;
       outline-offset: -2px;
     }
     #editor #search_button { background: #1d4ed8; }
     #editor #search_button:disabled { opacity: .55; cursor: wait; }
-    #condition-value { overflow-wrap: anywhere; text-align: center; }
     #position-picker button { min-width: 44px; }
 
     .result {
@@ -85,32 +95,30 @@
 </head>
 
 <body>
-  <div class="conditions" role="group" aria-label="Search conditions">
-    <button type="button" data-edit="exclude" aria-haspopup="dialog">Exclude <span>—</span></button>
-    <button type="button" data-edit="included" aria-haspopup="dialog">Include <span>—</span></button>
-    <button type="button" data-edit="correct_places" aria-haspopup="dialog">Positions <span>□□□□□</span></button>
-  </div>
+  <main id="results-pane">
+    <div id="result" class="result" tabindex="-1"></div>
+    <p id="offline-status" role="status" class="text-center text-sm p-3"></p>
+  </main>
   <input id="exclude" type="hidden" value="" />
   <input id="included" type="hidden" value="" />
   <input id="correct_places" type="hidden" value="*****" />
-  <dialog id="editor" aria-label="Edit search conditions">
-    <div class="editor-row" role="group" aria-label="Input condition">
-      <button type="button" data-field="exclude" aria-pressed="false">Exclude</button>
-      <button type="button" data-field="included" aria-pressed="false">Include</button>
-      <button type="button" data-field="correct_places" aria-pressed="false">Positions</button>
+  <footer id="search-controls">
+    <div class="conditions" role="group" aria-label="Search conditions">
+      <button type="button" data-edit="exclude" aria-controls="editor" aria-expanded="false">Exclude <span>—</span></button>
+      <button type="button" data-edit="included" aria-controls="editor" aria-expanded="false">Include <span>—</span></button>
+      <button type="button" data-edit="correct_places" aria-controls="editor" aria-expanded="false">Positions <span>□□□□□</span></button>
     </div>
-    <p id="condition-value" aria-live="polite"></p>
-    <div id="position-picker" role="group" aria-label="Letter positions" hidden>
-      <div class="editor-row" id="position-slots"></div>
-    </div>
-    <div id="keyboard" role="group" aria-label="QWERTY keyboard"></div>
-    <div class="editor-row">
-      <button type="button" id="close_editor">Close</button>
-      <button type="button" id="search_button" disabled>Search</button>
-    </div>
-  </dialog>
-  <div id="result" class="result" tabindex="-1"></div>
-  <p id="offline-status" role="status" class="text-center text-sm p-3"></p>
+    <section id="editor" aria-label="Edit search conditions" hidden>
+      <div id="position-picker" role="group" aria-label="Letter positions" hidden>
+        <div class="editor-row" id="position-slots"></div>
+      </div>
+      <div id="keyboard" role="group" aria-label="QWERTY keyboard"></div>
+      <div class="editor-row">
+        <button type="button" id="close_editor">Close</button>
+        <button type="button" id="search_button" disabled>Search</button>
+      </div>
+    </section>
+  </footer>
 </body>
 
 </html>

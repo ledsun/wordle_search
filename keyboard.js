@@ -1,14 +1,14 @@
 const editor = document.getElementById('editor');
 const searchButton = document.getElementById('search_button');
 const result = document.getElementById('result');
+const resultsPane = document.getElementById('results-pane');
 const summaries = [...document.querySelectorAll('[data-edit]')];
-const fields = [...editor.querySelectorAll('[data-field]')];
-const values = Object.fromEntries(fields.map(({ dataset: { field } }) => [
-  field, document.getElementById(field),
+const searchControls = document.getElementById('search-controls');
+const values = Object.fromEntries(summaries.map(({ dataset: { edit } }) => [
+  edit, document.getElementById(edit),
 ]));
 const positionField = 'correct_places';
 const positionPicker = document.getElementById('position-picker');
-const conditionValue = document.getElementById('condition-value');
 let activeField = 'exclude';
 let activePosition = 0;
 
@@ -85,11 +85,11 @@ function moveSelection(direction) {
     }
   }
 
-  const currentIndex = fields.findIndex(field => field.dataset.field === activeField);
-  const nextField = fields[currentIndex + direction];
+  const currentIndex = summaries.findIndex(summary => summary.dataset.edit === activeField);
+  const nextField = summaries[currentIndex + direction];
   if (!nextField) return;
 
-  selectField(nextField.dataset.field, 0);
+  selectField(nextField.dataset.edit, 0);
   if (activeField === positionField) {
     slots[activePosition].focus();
   } else {
@@ -99,17 +99,15 @@ function moveSelection(direction) {
 
 function render() {
   const positions = values[positionField].value;
+  const editingPositions = !editor.hidden && activeField === positionField;
   for (const summary of summaries) {
-    const value = values[summary.dataset.edit].value;
-    summary.querySelector('span').textContent = value.toUpperCase().replaceAll('*', '□') || '—';
+    const field = summary.dataset.edit;
+    const value = summary.querySelector('span');
+    value.textContent = values[field].value.toUpperCase().replaceAll('*', '□') || '—';
+    value.hidden = editingPositions && field === positionField;
+    summary.setAttribute('aria-expanded', !editor.hidden && field === activeField);
   }
-  for (const field of fields) {
-    field.setAttribute('aria-pressed', field.dataset.field === activeField);
-  }
-  const editingPositions = activeField === positionField;
   positionPicker.hidden = !editingPositions;
-  conditionValue.hidden = editingPositions;
-  conditionValue.textContent = values[activeField].value.toUpperCase() || '—';
   slots.forEach((slot, index) => {
     const letter = positions[index];
     slot.textContent = letter === '*' ? '□' : letter.toUpperCase();
@@ -126,29 +124,35 @@ function render() {
   }
 }
 
-function openEditor() {
-  editor.showModal();
-  const target = activeField === positionField
+function closeEditor() {
+  editor.hidden = true;
+  render();
+  summaries.find(summary => summary.dataset.edit === activeField).focus();
+}
+
+function openEditor(field = activeField) {
+  editor.hidden = false;
+  selectField(field);
+  const target = field === positionField
     ? slots[activePosition]
-    : fields.find(field => field.dataset.field === activeField);
+    : summaries.find(summary => summary.dataset.edit === field);
   target.focus();
 }
 
 for (const summary of summaries) {
-  summary.addEventListener('click', () => {
-    selectField(summary.dataset.edit);
-    openEditor();
-  });
+  summary.addEventListener('click', () => openEditor(summary.dataset.edit));
 }
-for (const field of fields) {
-  field.addEventListener('click', () => selectField(field.dataset.field));
-}
-document.getElementById('close_editor').addEventListener('click', () => editor.close());
+document.getElementById('close_editor').addEventListener('click', closeEditor);
 
-editor.addEventListener('keydown', event => {
+searchControls.addEventListener('keydown', event => {
+  if (editor.hidden) return;
   if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
   const key = event.key;
-  if (key === 'Enter') {
+  if (key === 'Escape') {
+    event.preventDefault();
+    closeEditor();
+  } else if (key === 'Enter' && (event.target.closest('#keyboard, #position-picker') ||
+      event.target.dataset.edit === activeField)) {
     event.preventDefault();
     if (!event.repeat) searchButton.click();
   } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
@@ -161,7 +165,7 @@ editor.addEventListener('keydown', event => {
 });
 
 document.addEventListener('keydown', event => {
-  if (editor.open || event.defaultPrevented || event.key !== 'Enter' ||
+  if (!editor.hidden || event.defaultPrevented || event.key !== 'Enter' ||
       event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey ||
       event.target.closest('a, button')) return;
   event.preventDefault();
@@ -169,10 +173,10 @@ document.addEventListener('keydown', event => {
 });
 
 searchButton.addEventListener('click', () => {
-  editor.close();
+  closeEditor();
   requestAnimationFrame(() => {
     result.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    resultsPane.scrollTop = 0;
   });
 });
 
